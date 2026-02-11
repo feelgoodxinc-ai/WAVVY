@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>행운의 숫자야 나와라!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      font-family: 'Noto Sans KR', sans-serif;
+      color: #e8e8e8;
+      padding: 2rem;
+    }
+
+    .container {
+      text-align: center;
+      max-width: 560px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 0%, #a8d8ea 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #8892a6;
+      margin-bottom: 2.5rem;
+      font-weight: 400;
+    }
+
+    .balls-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      min-height: 100px;
+      align-items: center;
+    }
+
+    .ball {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      box-shadow:
+        inset -8px -8px 16px rgba(0,0,0,0.25),
+        inset 6px 6px 14px rgba(255,255,255,0.2),
+        0 6px 20px rgba(0,0,0,0.35);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      animation: bounceIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    .ball:hover {
+      transform: scale(1.08);
+      box-shadow:
+        inset -8px -8px 16px rgba(0,0,0,0.2),
+        inset 6px 6px 14px rgba(255,255,255,0.25),
+        0 10px 28px rgba(0,0,0,0.4);
+    }
+
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-120px) scale(0.2);
+      }
+      55% {
+        opacity: 1;
+        transform: translateY(6px) scale(1.08);
+      }
+      75% {
+        transform: translateY(-3px) scale(0.96);
+      }
+      90% {
+        transform: translateY(1px) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .ball:nth-child(1) { background: linear-gradient(145deg, #f9a826, #e8951a); animation-delay: 0.05s; }
+    .ball:nth-child(2) { background: linear-gradient(145deg, #2e86de, #1a73c9); animation-delay: 0.12s; }
+    .ball:nth-child(3) { background: linear-gradient(145deg, #ee5a5a, #d94545); animation-delay: 0.19s; }
+    .ball:nth-child(4) { background: linear-gradient(145deg, #5c5c5c, #3d3d3d); animation-delay: 0.26s; }
+    .ball:nth-child(5) { background: linear-gradient(145deg, #26de81, #1ab86b); animation-delay: 0.33s; }
+    .ball:nth-child(6) { background: linear-gradient(145deg, #a855f7, #8b3dd4); animation-delay: 0.4s; }
+
+    .btn-generate {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 1rem 2.5rem;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-generate:active {
+      transform: translateY(0);
+    }
+
+    .placeholder {
+      color: #4a5568;
+      font-size: 0.95rem;
+      padding: 1rem;
+    }
+
+    .sorted-note {
+      margin-top: 1.25rem;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>행운의 숫자야 나와라!</h1>
+    <p class="subtitle">1~45 중 중복 없이 6개를 랜덤하게 뽑아드려요</p>
+
+    <div class="balls-wrap" id="ballsWrap">
+      <p class="placeholder" id="placeholder">번호 생성 버튼을 눌러보세요</p>
+    </div>
+
+    <button type="button" class="btn-generate" id="btnGenerate">번호 생성</button>
+  </div>
+
+  <script>
+    (function () {
+      const MIN = 1;
+      const MAX = 45;
+      const COUNT = 6;
+
+      const ballsWrap = document.getElementById('ballsWrap');
+      const placeholder = document.getElementById('placeholder');
+      const btnGenerate = document.getElementById('btnGenerate');
+
+      function getRandomNumbers() {
+        const pool = [];
+        for (let i = MIN; i <= MAX; i++) pool.push(i);
+
+        const result = [];
+        for (let i = 0; i < COUNT; i++) {
+          const idx = Math.floor(Math.random() * pool.length);
+          result.push(pool.splice(idx, 1)[0]);
+        }
+        return result;
+      }
+
+      function renderBalls(numbers) {
+        placeholder.remove();
+        ballsWrap.innerHTML = '';
+
+        numbers.forEach(function (num) {
+          const ball = document.createElement('div');
+          ball.className = 'ball';
+          ball.textContent = num;
+          ballsWrap.appendChild(ball);
+        });
+      }
+
+      function handleGenerate() {
+        const numbers = getRandomNumbers();
+        renderBalls(numbers);
+      }
+
+      btnGenerate.addEventListener('click', handleGenerate);
+    })();
+  </script>
+</body>
+</html>

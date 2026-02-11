@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>경제 뉴스 분석 대시보드</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      :root{
+        --bg0:#050A14;
+        --bg1:#071225;
+        --panel:#0B1A33;
+        --panel2:#0C1F3D;
+        --border:rgba(148, 163, 184, 0.18);
+        --text:#E6EEF9;
+        --muted:#93A4BE;
+        --muted2:#6F86A6;
+        --accent:#3BA7FF;
+        --accent2:#7CFFCB;
+        --danger:#FF5C7A;
+        --shadow: 0 18px 50px rgba(0,0,0,0.45);
+      }
+      *{box-sizing:border-box}
+      html, body { height: 100%; }
+      body{
+        margin:0;
+        font-family: "Noto Sans KR", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        color:var(--text);
+        background:
+          radial-gradient(900px 600px at 15% 0%, rgba(59,167,255,0.12), rgba(0,0,0,0) 55%),
+          radial-gradient(900px 600px at 85% 10%, rgba(124,255,203,0.10), rgba(0,0,0,0) 60%),
+          linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 100%);
+      }
+      a{ color:inherit; text-decoration:none; }
+      .wrap{
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 18px 44px;
+      }
+      .topbar{
+        display:flex;
+        align-items:flex-end;
+        justify-content:space-between;
+        gap: 14px;
+        padding: 18px 18px 16px;
+        background: linear-gradient(180deg, rgba(11,26,51,0.92) 0%, rgba(11,26,51,0.72) 100%);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+      }
+      .brand{
+        display:flex;
+        flex-direction:column;
+        gap: 6px;
+      }
+      .brand h1{
+        margin:0;
+        font-size: 18px;
+        letter-spacing: -0.02em;
+        font-weight: 800;
+      }
+      .brand .meta{
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .controls{
+        display:flex;
+        gap: 10px;
+        align-items:center;
+        flex-wrap:wrap;
+        justify-content:flex-end;
+      }
+      .pill{
+        display:inline-flex;
+        align-items:center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(12,31,61,0.75);
+      }
+      .pill label{
+        font-size:12px;
+        color: var(--muted);
+      }
+      .pill input{
+        width: 180px;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: var(--text);
+        font-weight: 700;
+        letter-spacing:-0.01em;
+      }
+      .btn{
+        display:inline-flex;
+        align-items:center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(59,167,255,0.35);
+        background: linear-gradient(180deg, rgba(59,167,255,0.18), rgba(59,167,255,0.06));
+        color: var(--text);
+        cursor:pointer;
+        font-weight: 800;
+        letter-spacing:-0.01em;
+      }
+      .btn:hover{
+        border-color: rgba(59,167,255,0.55);
+      }
+      .grid{
+        display:grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .hero{
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: rgba(11,26,51,0.70);
+        box-shadow: var(--shadow);
+        padding: 18px;
+      }
+      .hero-title{
+        display:flex;
+        align-items:baseline;
+        justify-content:space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .hero-title h2{
+        margin:0;
+        font-size: 18px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .hero-title .hint{
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .keywords{
+        display:grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .kw{
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 14px;
+        padding: 12px 12px 10px;
+        background:
+          radial-gradient(420px 180px at 10% 0%, rgba(59,167,255,0.16), rgba(0,0,0,0) 55%),
+          linear-gradient(180deg, rgba(12,31,61,0.86), rgba(11,26,51,0.60));
+        cursor: pointer;
+        user-select: none;
+        transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+      }
+      .kw:hover{
+        transform: translateY(-1px);
+        border-color: rgba(124,255,203,0.42);
+      }
+      .kw.active{
+        border-color: rgba(124,255,203,0.70);
+        filter: brightness(1.06);
+      }
+      .kw .word{
+        font-size: 18px;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+      }
+      .kw .count{
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .kw .one{
+        margin-top: 10px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: rgba(230,238,249,0.92);
+        letter-spacing: -0.01em;
+      }
+      .kw .one span{
+        color: rgba(124,255,203,0.95);
+        font-weight: 900;
+      }
+      .cards{
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: rgba(11,26,51,0.62);
+        box-shadow: var(--shadow);
+        overflow:hidden;
+      }
+      .filterbar{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap: 10px;
+        padding: 10px 16px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+        background: rgba(5,10,20,0.35);
+      }
+      .filterbar .left{
+        display:flex;
+        gap: 10px;
+        flex-wrap:wrap;
+        align-items:center;
+      }
+      .filterchip{
+        border: 1px solid rgba(124,255,203,0.45);
+        background: rgba(124,255,203,0.08);
+        color: rgba(230,238,249,0.95);
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing:-0.01em;
+      }
+      .linkbtn{
+        border: 1px solid rgba(148, 163, 184, 0.20);
+        background: rgba(12,31,61,0.35);
+        color: var(--muted);
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        cursor:pointer;
+      }
+      .linkbtn:hover{
+        border-color: rgba(59,167,255,0.45);
+        color: rgba(230,238,249,0.92);
+      }
+      .hidden{ display:none !important; }
+      .cards-head{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap: 10px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(12,31,61,0.60);
+      }
+      .cards-head h3{
+        margin:0;
+        font-size: 14px;
+        font-weight: 900;
+        letter-spacing:-0.02em;
+        color: rgba(230,238,249,0.95);
+      }
+      .cards-head .sub{
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .item{
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      }
+      .item:last-child{ border-bottom:none; }
+      .row{
+        display:flex;
+        gap: 12px;
+        align-items:flex-start;
+      }
+      .rank{
+        width: 28px;
+        height: 28px;
+        border-radius: 10px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-weight: 900;
+        color: rgba(230,238,249,0.92);
+        border: 1px solid rgba(59,167,255,0.35);
+        background: rgba(59,167,255,0.10);
+        flex: 0 0 auto;
+      }
+      .content{
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .title{
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        line-height: 1.35;
+        margin: 0 0 6px 0;
+      }
+      .title a:hover{ text-decoration: underline; text-decoration-color: rgba(124,255,203,0.75); }
+      .summary{
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.55;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+      }
+      .info{
+        margin-top: 10px;
+        display:flex;
+        gap: 10px;
+        flex-wrap:wrap;
+        color: var(--muted2);
+        font-size: 12px;
+      }
+      .tag{
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(12,31,61,0.45);
+      }
+      .footer{
+        margin-top: 14px;
+        color: var(--muted2);
+        font-size: 12px;
+        text-align: center;
+      }
+      @media (max-width: 900px){
+        .keywords{ grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 520px){
+        .topbar{ align-items:flex-start; flex-direction:column; }
+        .pill input{ width: 160px; }
+        .keywords{ grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <h1>경제 뉴스 분석 대시보드</h1>
+          <div class="meta">생성 시각: {{ generated_at }} · 소스: {{ "네이버 뉴스 API" if source=="naver" else "구글 뉴스 RSS" }}</div>
+        </div>
+
+        <div class="controls">
+          <form class="pill" method="get" action="/">
+            <label for="q">키워드</label>
+            <input id="q" name="q" value="{{ query }}" placeholder="예: 경제, 환율, 반도체" />
+            <button class="btn" type="submit">새로고침</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section class="hero">
+          <div class="hero-title">
+            <h2>오늘의 투자 핵심 키워드</h2>
+            <div class="hint">기사 제목+요약에서 “명사 중심 + 투자 관련 가중치” 상위 5개 (클릭하면 기사 필터)</div>
+          </div>
+          <div class="keywords">
+            {% for kw in keywords %}
+              <div class="kw" role="button" tabindex="0" data-keyword="{{ kw.word }}">
+                <div class="word">{{ kw.word }}</div>
+                <div class="count">등장 {{ kw.count }}회 · 점수 {{ kw.score }}</div>
+                <div class="one"><span>AI 한 줄 평</span> {{ kw.one_liner }}</div>
+              </div>
+            {% endfor %}
+            {% if keywords|length == 0 %}
+              <div class="kw">
+                <div class="word">키워드 없음</div>
+                <div class="count">뉴스를 가져오지 못했거나 본문이 비었습니다</div>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="cards">
+          <div class="cards-head">
+            <h3>오늘자 경제 뉴스 TOP 10</h3>
+            <div class="sub">‘조회수/관심도’는 제공 범위상 {{ "관련도(정확도)" if source=="naver" else "Google News 상위 노출" }} 기준으로 수집</div>
+          </div>
+          <div class="filterbar" id="filterbar" style="display:none;">
+            <div class="left">
+              <span class="filterchip" id="activeChip"></span>
+              <button type="button" class="linkbtn" id="btnClear">필터 해제</button>
+            </div>
+            <div class="sub" id="matchCount"></div>
+          </div>
+
+          {% for a in articles %}
+            <article class="item article" data-text="{{ (a.title ~ ' ' ~ a.summary)|lower }}">
+              <div class="row">
+                <div class="rank">{{ loop.index }}</div>
+                <div class="content">
+                  <p class="title">
+                    <a href="{{ a.url }}" target="_blank" rel="noreferrer noopener">{{ a.title }}</a>
+                  </p>
+                  <p class="summary">{{ a.summary }}</p>
+                  <div class="info">
+                    {% if a.source %}<span class="tag">{{ a.source }}</span>{% endif %}
+                    {% if a.published %}<span class="tag">{{ a.published }}</span>{% endif %}
+                  </div>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+
+          {% if articles|length == 0 %}
+            <div class="item">
+              <p class="summary">뉴스를 가져오지 못했습니다. 잠시 후 새로고침하거나, 네이버 API 키 설정/네트워크 상태를 확인해 주세요.</p>
+            </div>
+          {% endif %}
+        </section>
+      </div>
+
+      <div class="footer">
+        Tip: 네이버 API를 쓰려면 환경변수 <span class="tag">NAVER_CLIENT_ID</span> / <span class="tag">NAVER_CLIENT_SECRET</span> 를 설정하세요.
+      </div>
+    </div>
+    <script>
+      (function () {
+        const kwNodes = Array.from(document.querySelectorAll('[data-keyword]'));
+        const articles = Array.from(document.querySelectorAll('.article'));
+        const filterbar = document.getElementById('filterbar');
+        const activeChip = document.getElementById('activeChip');
+        const matchCount = document.getElementById('matchCount');
+        const btnClear = document.getElementById('btnClear');
+
+        function setActiveKeyword(keyword) {
+          const k = (keyword || '').trim();
+          const has = k.length > 0;
+
+          kwNodes.forEach(n => n.classList.toggle('active', has && n.dataset.keyword === k));
+
+          let shown = 0;
+          if (has) {
+            const needle = k.toLowerCase();
+            articles.forEach(a => {
+              const txt = (a.dataset.text || '');
+              const ok = txt.includes(needle);
+              a.classList.toggle('hidden', !ok);
+              if (ok) shown += 1;
+            });
+            filterbar.style.display = '';
+            activeChip.textContent = `키워드: ${k}`;
+            matchCount.textContent = `${shown}개 기사 표시`;
+          } else {
+            articles.forEach(a => a.classList.remove('hidden'));
+            filterbar.style.display = 'none';
+            activeChip.textContent = '';
+            matchCount.textContent = '';
+          }
+        }
+
+        kwNodes.forEach(n => {
+          function handler() {
+            const k = n.dataset.keyword || '';
+            const isActive = n.classList.contains('active');
+            setActiveKeyword(isActive ? '' : k);
+          }
+          n.addEventListener('click', handler);
+          n.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handler();
+            }
+          });
+        });
+
+        btnClear && btnClear.addEventListener('click', () => setActiveKeyword(''));
+      })();
+    </script>
+  </body>
+</html>
