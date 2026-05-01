@@ -1,467 +1,744 @@
 <!doctype html>
 <html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>경제 뉴스 분석 대시보드</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <style>
-      :root{
-        --bg0:#050A14;
-        --bg1:#071225;
-        --panel:#0B1A33;
-        --panel2:#0C1F3D;
-        --border:rgba(148, 163, 184, 0.18);
-        --text:#E6EEF9;
-        --muted:#93A4BE;
-        --muted2:#6F86A6;
-        --accent:#3BA7FF;
-        --accent2:#7CFFCB;
-        --danger:#FF5C7A;
-        --shadow: 0 18px 50px rgba(0,0,0,0.45);
-      }
-      *{box-sizing:border-box}
-      html, body { height: 100%; }
-      body{
-        margin:0;
-        font-family: "Noto Sans KR", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-        color:var(--text);
-        background:
-          radial-gradient(900px 600px at 15% 0%, rgba(59,167,255,0.12), rgba(0,0,0,0) 55%),
-          radial-gradient(900px 600px at 85% 10%, rgba(124,255,203,0.10), rgba(0,0,0,0) 60%),
-          linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 100%);
-      }
-      a{ color:inherit; text-decoration:none; }
-      .wrap{
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 28px 18px 44px;
-      }
-      .topbar{
-        display:flex;
-        align-items:flex-end;
-        justify-content:space-between;
-        gap: 14px;
-        padding: 18px 18px 16px;
-        background: linear-gradient(180deg, rgba(11,26,51,0.92) 0%, rgba(11,26,51,0.72) 100%);
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        box-shadow: var(--shadow);
-        backdrop-filter: blur(10px);
-      }
-      .brand{
-        display:flex;
-        flex-direction:column;
-        gap: 6px;
-      }
-      .brand h1{
-        margin:0;
-        font-size: 18px;
-        letter-spacing: -0.02em;
-        font-weight: 800;
-      }
-      .brand .meta{
-        color: var(--muted);
-        font-size: 12px;
-      }
-      .controls{
-        display:flex;
-        gap: 10px;
-        align-items:center;
-        flex-wrap:wrap;
-        justify-content:flex-end;
-      }
-      .pill{
-        display:inline-flex;
-        align-items:center;
-        gap: 8px;
-        padding: 10px 12px;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        background: rgba(12,31,61,0.75);
-      }
-      .pill label{
-        font-size:12px;
-        color: var(--muted);
-      }
-      .pill input{
-        width: 180px;
-        background: transparent;
-        border: none;
-        outline: none;
-        color: var(--text);
-        font-weight: 700;
-        letter-spacing:-0.01em;
-      }
-      .btn{
-        display:inline-flex;
-        align-items:center;
-        gap: 8px;
-        padding: 10px 14px;
-        border-radius: 999px;
-        border: 1px solid rgba(59,167,255,0.35);
-        background: linear-gradient(180deg, rgba(59,167,255,0.18), rgba(59,167,255,0.06));
-        color: var(--text);
-        cursor:pointer;
-        font-weight: 800;
-        letter-spacing:-0.01em;
-      }
-      .btn:hover{
-        border-color: rgba(59,167,255,0.55);
-      }
-      .grid{
-        display:grid;
-        grid-template-columns: 1fr;
-        gap: 14px;
-        margin-top: 14px;
-      }
-      .hero{
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        background: rgba(11,26,51,0.70);
-        box-shadow: var(--shadow);
-        padding: 18px;
-      }
-      .hero-title{
-        display:flex;
-        align-items:baseline;
-        justify-content:space-between;
-        gap: 12px;
-        margin-bottom: 12px;
-      }
-      .hero-title h2{
-        margin:0;
-        font-size: 18px;
-        font-weight: 900;
-        letter-spacing: -0.02em;
-      }
-      .hero-title .hint{
-        font-size: 12px;
-        color: var(--muted);
-      }
-      .keywords{
-        display:grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 10px;
-      }
-      .kw{
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        border-radius: 14px;
-        padding: 12px 12px 10px;
-        background:
-          radial-gradient(420px 180px at 10% 0%, rgba(59,167,255,0.16), rgba(0,0,0,0) 55%),
-          linear-gradient(180deg, rgba(12,31,61,0.86), rgba(11,26,51,0.60));
-        cursor: pointer;
-        user-select: none;
-        transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
-      }
-      .kw:hover{
-        transform: translateY(-1px);
-        border-color: rgba(124,255,203,0.42);
-      }
-      .kw.active{
-        border-color: rgba(124,255,203,0.70);
-        filter: brightness(1.06);
-      }
-      .kw .word{
-        font-size: 18px;
-        font-weight: 900;
-        letter-spacing: -0.03em;
-      }
-      .kw .count{
-        margin-top: 6px;
-        font-size: 12px;
-        color: var(--muted);
-      }
-      .kw .one{
-        margin-top: 10px;
-        font-size: 12px;
-        line-height: 1.45;
-        color: rgba(230,238,249,0.92);
-        letter-spacing: -0.01em;
-      }
-      .kw .one span{
-        color: rgba(124,255,203,0.95);
-        font-weight: 900;
-      }
-      .cards{
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        background: rgba(11,26,51,0.62);
-        box-shadow: var(--shadow);
-        overflow:hidden;
-      }
-      .filterbar{
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        gap: 10px;
-        padding: 10px 16px;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-        background: rgba(5,10,20,0.35);
-      }
-      .filterbar .left{
-        display:flex;
-        gap: 10px;
-        flex-wrap:wrap;
-        align-items:center;
-      }
-      .filterchip{
-        border: 1px solid rgba(124,255,203,0.45);
-        background: rgba(124,255,203,0.08);
-        color: rgba(230,238,249,0.95);
-        padding: 6px 10px;
-        border-radius: 999px;
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing:-0.01em;
-      }
-      .linkbtn{
-        border: 1px solid rgba(148, 163, 184, 0.20);
-        background: rgba(12,31,61,0.35);
-        color: var(--muted);
-        padding: 6px 10px;
-        border-radius: 999px;
-        font-size: 12px;
-        font-weight: 800;
-        cursor:pointer;
-      }
-      .linkbtn:hover{
-        border-color: rgba(59,167,255,0.45);
-        color: rgba(230,238,249,0.92);
-      }
-      .hidden{ display:none !important; }
-      .cards-head{
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        gap: 10px;
-        padding: 14px 16px;
-        border-bottom: 1px solid var(--border);
-        background: rgba(12,31,61,0.60);
-      }
-      .cards-head h3{
-        margin:0;
-        font-size: 14px;
-        font-weight: 900;
-        letter-spacing:-0.02em;
-        color: rgba(230,238,249,0.95);
-      }
-      .cards-head .sub{
-        font-size: 12px;
-        color: var(--muted);
-      }
-      .item{
-        padding: 14px 16px;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-      }
-      .item:last-child{ border-bottom:none; }
-      .row{
-        display:flex;
-        gap: 12px;
-        align-items:flex-start;
-      }
-      .rank{
-        width: 28px;
-        height: 28px;
-        border-radius: 10px;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        font-weight: 900;
-        color: rgba(230,238,249,0.92);
-        border: 1px solid rgba(59,167,255,0.35);
-        background: rgba(59,167,255,0.10);
-        flex: 0 0 auto;
-      }
-      .content{
-        flex: 1 1 auto;
-        min-width: 0;
-      }
-      .title{
-        font-weight: 900;
-        letter-spacing: -0.02em;
-        line-height: 1.35;
-        margin: 0 0 6px 0;
-      }
-      .title a:hover{ text-decoration: underline; text-decoration-color: rgba(124,255,203,0.75); }
-      .summary{
-        margin: 0;
-        color: var(--muted);
-        font-size: 13px;
-        line-height: 1.55;
-        overflow: hidden;
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-      }
-      .info{
-        margin-top: 10px;
-        display:flex;
-        gap: 10px;
-        flex-wrap:wrap;
-        color: var(--muted2);
-        font-size: 12px;
-      }
-      .tag{
-        border: 1px solid rgba(148, 163, 184, 0.18);
-        padding: 4px 8px;
-        border-radius: 999px;
-        background: rgba(12,31,61,0.45);
-      }
-      .footer{
-        margin-top: 14px;
-        color: var(--muted2);
-        font-size: 12px;
-        text-align: center;
-      }
-      @media (max-width: 900px){
-        .keywords{ grid-template-columns: 1fr 1fr; }
-      }
-      @media (max-width: 520px){
-        .topbar{ align-items:flex-start; flex-direction:column; }
-        .pill input{ width: 160px; }
-        .keywords{ grid-template-columns: 1fr; }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="wrap">
-      <div class="topbar">
-        <div class="brand">
-          <h1>경제 뉴스 분석 대시보드</h1>
-          <div class="meta">생성 시각: {{ generated_at }} · 소스: {{ "네이버 뉴스 API" if source=="naver" else "구글 뉴스 RSS" }}</div>
-        </div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Table Context — 테이블 컨텍스트</title>
+  <meta name="description" content="Table Context is an independent F&B media archive covering restaurant trends, foodservice strategy, local dining brands, and independent restaurant stories in Korea and abroad.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #0C0B09;
+      --bg1:      #131210;
+      --surface:  #1B1916;
+      --surface2: #22201C;
+      --border:   rgba(215, 195, 160, 0.10);
+      --border-em:rgba(215, 195, 160, 0.22);
+      --text:     #EDE5D8;
+      --text2:    #B8A898;
+      --text3:    #7A6E62;
+      --amber:    #C9A46A;
+      --amber-d:  #A8843E;
+      --terra:    #C4785A;
+      --sage:     #7FA882;
+      --cream:    #F0E8D8;
+      --shadow:   0 20px 56px rgba(0,0,0,0.55);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Noto Sans KR", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
 
-        <div class="controls">
-          <form class="pill" method="get" action="/">
-            <label for="q">키워드</label>
-            <input id="q" name="q" value="{{ query }}" placeholder="예: 경제, 환율, 반도체" />
-            <button class="btn" type="submit">새로고침</button>
-          </form>
-        </div>
-      </div>
+    /* ─── NAV ─── */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 0 24px;
+      height: 58px;
+      background: rgba(12, 11, 9, 0.88);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .nav-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .nav-brand .wordmark {
+      font-family: "Noto Serif KR", serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+    }
+    .nav-brand .sub {
+      font-size: 10px;
+      color: var(--text3);
+      letter-spacing: 0.02em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+    }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text2);
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--cream); }
+    .nav-links a.active { color: var(--amber); }
 
-      <div class="grid">
-        <section class="hero">
-          <div class="hero-title">
-            <h2>오늘의 투자 핵심 키워드</h2>
-            <div class="hint">기사 제목+요약에서 “명사 중심 + 투자 관련 가중치” 상위 5개 (클릭하면 기사 필터)</div>
-          </div>
-          <div class="keywords">
-            {% for kw in keywords %}
-              <div class="kw" role="button" tabindex="0" data-keyword="{{ kw.word }}">
-                <div class="word">{{ kw.word }}</div>
-                <div class="count">등장 {{ kw.count }}회 · 점수 {{ kw.score }}</div>
-                <div class="one"><span>AI 한 줄 평</span> {{ kw.one_liner }}</div>
-              </div>
-            {% endfor %}
-            {% if keywords|length == 0 %}
-              <div class="kw">
-                <div class="word">키워드 없음</div>
-                <div class="count">뉴스를 가져오지 못했거나 본문이 비었습니다</div>
-              </div>
-            {% endif %}
-          </div>
-        </section>
+    /* ─── MASTHEAD ─── */
+    .masthead {
+      border-bottom: 1px solid var(--border);
+      padding: 52px 24px 44px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .masthead-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .masthead-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      font-weight: 600;
+    }
+    .masthead h1 {
+      font-family: "Noto Serif KR", serif;
+      font-size: clamp(22px, 3.2vw, 38px);
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+      max-width: 680px;
+    }
+    .masthead-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .masthead-meta span {
+      font-size: 12px;
+      color: var(--text3);
+    }
+    .masthead-meta .dot { color: var(--border-em); }
+    .search-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .search-input {
+      background: var(--surface);
+      border: 1px solid var(--border-em);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: "Noto Sans KR", sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      width: 220px;
+      transition: border-color 0.15s;
+    }
+    .search-input::placeholder { color: var(--text3); }
+    .search-input:focus { border-color: var(--amber-d); }
+    .search-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--amber-d);
+      background: rgba(201, 164, 106, 0.10);
+      color: var(--amber);
+      font-family: "Noto Sans KR", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .search-btn:hover { background: rgba(201, 164, 106, 0.18); }
 
-        <section class="cards">
-          <div class="cards-head">
-            <h3>오늘자 경제 뉴스 TOP 10</h3>
-            <div class="sub">‘조회수/관심도’는 제공 범위상 {{ "관련도(정확도)" if source=="naver" else "Google News 상위 노출" }} 기준으로 수집</div>
-          </div>
-          <div class="filterbar" id="filterbar" style="display:none;">
-            <div class="left">
-              <span class="filterchip" id="activeChip"></span>
-              <button type="button" class="linkbtn" id="btnClear">필터 해제</button>
-            </div>
-            <div class="sub" id="matchCount"></div>
-          </div>
+    /* ─── LAYOUT WRAP ─── */
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 64px;
+    }
 
-          {% for a in articles %}
-            <article class="item article" data-text="{{ (a.title ~ ' ' ~ a.summary)|lower }}">
-              <div class="row">
-                <div class="rank">{{ loop.index }}</div>
-                <div class="content">
-                  <p class="title">
-                    <a href="{{ a.url }}" target="_blank" rel="noreferrer noopener">{{ a.title }}</a>
-                  </p>
-                  <p class="summary">{{ a.summary }}</p>
-                  <div class="info">
-                    {% if a.source %}<span class="tag">{{ a.source }}</span>{% endif %}
-                    {% if a.published %}<span class="tag">{{ a.published }}</span>{% endif %}
-                  </div>
-                </div>
-              </div>
-            </article>
-          {% endfor %}
+    /* ─── SECTION HEADER ─── */
+    .section-hd {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 36px 0 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .section-hd h2 {
+      font-family: "Noto Serif KR", serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+    }
+    .section-hd .hint {
+      font-size: 12px;
+      color: var(--text3);
+    }
 
-          {% if articles|length == 0 %}
-            <div class="item">
-              <p class="summary">뉴스를 가져오지 못했습니다. 잠시 후 새로고침하거나, 네이버 API 키 설정/네트워크 상태를 확인해 주세요.</p>
-            </div>
-          {% endif %}
-        </section>
-      </div>
+    /* ─── KEYWORD CARDS ─── */
+    .keywords {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .kw {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px 14px;
+      background: var(--surface);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s, transform 0.14s;
+    }
+    .kw:hover {
+      border-color: var(--border-em);
+      transform: translateY(-1px);
+    }
+    .kw.active {
+      border-color: rgba(201, 164, 106, 0.55);
+      background: linear-gradient(160deg, rgba(201,164,106,0.07), var(--surface));
+    }
+    .kw .word {
+      font-family: "Noto Serif KR", serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+    }
+    .kw .count {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text3);
+    }
+    .kw .one {
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text2);
+    }
+    .kw .one .label {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 4px;
+    }
 
-      <div class="footer">
-        Tip: 네이버 API를 쓰려면 환경변수 <span class="tag">NAVER_CLIENT_ID</span> / <span class="tag">NAVER_CLIENT_SECRET</span> 를 설정하세요.
-      </div>
+    /* ─── NEWS ARTICLES ─── */
+    .articles-panel {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .articles-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+    .articles-head h3 {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+    }
+    .articles-head .sub {
+      font-size: 11px;
+      color: var(--text3);
+    }
+    .filterbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,0.15);
+    }
+    .filterbar-left { display: flex; gap: 10px; align-items: center; }
+    .filterchip {
+      border: 1px solid rgba(201,164,106,0.40);
+      background: rgba(201,164,106,0.08);
+      color: var(--amber);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .filterclear {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: "Noto Sans KR", sans-serif;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .filterclear:hover { color: var(--text2); border-color: var(--border-em); }
+    .filterbar .matchcount { font-size: 11px; color: var(--text3); }
+    .hidden { display: none !important; }
+
+    .article-item {
+      padding: 18px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .article-item:last-child { border-bottom: none; }
+    .article-item:hover { background: rgba(255,255,255,0.02); }
+    .article-row { display: flex; gap: 14px; align-items: flex-start; }
+    .article-rank {
+      flex: 0 0 auto;
+      width: 26px; height: 26px;
+      border-radius: 8px;
+      border: 1px solid var(--border-em);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text3);
+    }
+    .article-body { flex: 1 1 auto; min-width: 0; }
+    .article-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+    .article-title a:hover { color: var(--amber); }
+    .article-summary {
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .article-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .tag {
+      font-size: 11px;
+      color: var(--text3);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    /* ─── STORE SPOTLIGHT ─── */
+    .stores-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .store-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color 0.15s, transform 0.15s;
+      display: flex;
+      flex-direction: column;
+    }
+    .store-card:hover {
+      border-color: var(--border-em);
+      transform: translateY(-2px);
+    }
+    .store-thumb {
+      height: 120px;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .store-thumb::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(201,164,106,0.08) 0%, rgba(196,120,90,0.06) 100%);
+    }
+    .store-thumb-icon {
+      font-size: 32px;
+      opacity: 0.35;
+      position: relative;
+      z-index: 1;
+    }
+    .store-cat-badge {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--amber);
+      border: 1px solid rgba(201,164,106,0.30);
+      background: rgba(12,11,9,0.75);
+      padding: 3px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      z-index: 2;
+    }
+    .store-body { padding: 16px; flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; }
+    .store-region { font-size: 11px; color: var(--text3); letter-spacing: 0.02em; }
+    .store-name {
+      font-family: "Noto Serif KR", serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+    .store-desc {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.6;
+      flex: 1 1 auto;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .store-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .store-tag {
+      font-size: 10px;
+      color: var(--text3);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .store-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--amber);
+      margin-top: 10px;
+      transition: gap 0.15s;
+    }
+    .store-link:hover { gap: 8px; }
+    .all-stores-wrap {
+      text-align: center;
+      margin-top: 24px;
+    }
+    .all-stores-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--border-em);
+      background: transparent;
+      font-family: "Noto Sans KR", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text2);
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .all-stores-btn:hover { border-color: var(--amber-d); color: var(--amber); }
+
+    /* ─── FOOTER ─── */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .footer-brand .wordmark {
+      font-family: "Noto Serif KR", serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cream);
+    }
+    .footer-brand p {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text3);
+      line-height: 1.6;
+      max-width: 320px;
+    }
+    .footer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .footer-nav a {
+      font-size: 12px;
+      color: var(--text3);
+      transition: color 0.15s;
+    }
+    .footer-nav a:hover { color: var(--text2); }
+    .footer-bottom {
+      padding: 16px 24px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text3);
+      border-top: 1px solid var(--border);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .keywords { grid-template-columns: repeat(2, 1fr); }
+      .stores-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .nav { padding: 0 16px; }
+      .masthead, .wrap { padding-left: 16px; padding-right: 16px; }
+      .keywords { grid-template-columns: 1fr; }
+      .stores-grid { grid-template-columns: 1fr; }
+      .nav-links { gap: 16px; }
+      .masthead h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="/" class="nav-brand">
+      <span class="wordmark">Table Context</span>
+      <span class="sub">테이블 컨텍스트</span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="active">트렌드</a>
+      <a href="/stores">매장</a>
+      <a href="#">소개</a>
     </div>
-    <script>
-      (function () {
-        const kwNodes = Array.from(document.querySelectorAll('[data-keyword]'));
-        const articles = Array.from(document.querySelectorAll('.article'));
-        const filterbar = document.getElementById('filterbar');
-        const activeChip = document.getElementById('activeChip');
-        const matchCount = document.getElementById('matchCount');
-        const btnClear = document.getElementById('btnClear');
+  </nav>
 
-        function setActiveKeyword(keyword) {
-          const k = (keyword || '').trim();
-          const has = k.length > 0;
+  <!-- MASTHEAD -->
+  <div class="masthead">
+    <div class="masthead-inner">
+      <span class="masthead-label">An independent F&B media archive</span>
+      <h1>외식업 트렌드와 독립 매장의 작동 방식을 기록합니다.</h1>
+      <div class="masthead-meta">
+        <span>업데이트: {{ generated_at }}</span>
+        <span class="dot">·</span>
+        <span>소스: {{ "네이버 뉴스" if source == "naver" else "Google News" }}</span>
+        <span class="dot">·</span>
+        <span>검색어: {{ query }}</span>
+      </div>
+      <form class="search-form" method="get" action="/">
+        <input class="search-input" type="text" name="q" value="{{ query }}"
+               placeholder="외식업 트렌드, 카페, 배달…">
+        <button class="search-btn" type="submit">검색</button>
+      </form>
+    </div>
+  </div>
 
-          kwNodes.forEach(n => n.classList.toggle('active', has && n.dataset.keyword === k));
+  <div class="wrap">
 
-          let shown = 0;
-          if (has) {
-            const needle = k.toLowerCase();
-            articles.forEach(a => {
-              const txt = (a.dataset.text || '');
-              const ok = txt.includes(needle);
-              a.classList.toggle('hidden', !ok);
-              if (ok) shown += 1;
-            });
-            filterbar.style.display = '';
-            activeChip.textContent = `키워드: ${k}`;
-            matchCount.textContent = `${shown}개 기사 표시`;
-          } else {
-            articles.forEach(a => a.classList.remove('hidden'));
-            filterbar.style.display = 'none';
-            activeChip.textContent = '';
-            matchCount.textContent = '';
-          }
-        }
+    <!-- KEYWORDS -->
+    <div class="section-hd">
+      <h2>이주의 F&B 키워드</h2>
+      <span class="hint">기사 전체에서 추출한 핵심어 · 클릭하면 기사 필터</span>
+    </div>
+    <div class="keywords" id="keywordsWrap">
+      {% for kw in keywords %}
+      <div class="kw" role="button" tabindex="0" data-keyword="{{ kw.word }}">
+        <div class="word">{{ kw.word }}</div>
+        <div class="count">{{ kw.count }}회 등장 · 점수 {{ kw.score }}</div>
+        <div class="one">
+          <span class="label">Editor</span><br>
+          {{ kw.one_liner }}
+        </div>
+      </div>
+      {% endfor %}
+      {% if not keywords %}
+      <div class="kw" style="grid-column: 1/-1;">
+        <div class="word">키워드 없음</div>
+        <div class="count">뉴스를 가져오지 못했거나 본문이 비어 있습니다</div>
+      </div>
+      {% endif %}
+    </div>
 
-        kwNodes.forEach(n => {
-          function handler() {
-            const k = n.dataset.keyword || '';
-            const isActive = n.classList.contains('active');
-            setActiveKeyword(isActive ? '' : k);
-          }
-          n.addEventListener('click', handler);
-          n.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handler();
-            }
-          });
+    <!-- ARTICLES -->
+    <div class="section-hd" style="margin-top:0;">
+      <h2>최신 F&B 뉴스</h2>
+      <span class="hint">{{ "관련도 순" if source == "naver" else "Google News 상위 노출 순" }}</span>
+    </div>
+    <div class="articles-panel">
+      <div class="articles-head">
+        <h3>뉴스 피드 — {{ query }}</h3>
+        <span class="sub">{{ articles|length }}건 수집</span>
+      </div>
+      <div class="filterbar hidden" id="filterbar">
+        <div class="filterbar-left">
+          <span class="filterchip" id="activeChip"></span>
+          <button class="filterclear" id="btnClear" type="button">필터 해제</button>
+        </div>
+        <span class="matchcount" id="matchCount"></span>
+      </div>
+      {% for a in articles %}
+      <article class="article-item article" data-text="{{ (a.title ~ ' ' ~ a.summary)|lower }}">
+        <div class="article-row">
+          <div class="article-rank">{{ loop.index }}</div>
+          <div class="article-body">
+            <p class="article-title">
+              <a href="{{ a.url }}" target="_blank" rel="noreferrer noopener">{{ a.title }}</a>
+            </p>
+            {% if a.summary %}
+            <p class="article-summary">{{ a.summary }}</p>
+            {% endif %}
+            <div class="article-meta">
+              {% if a.source %}<span class="tag">{{ a.source }}</span>{% endif %}
+              {% if a.published %}<span class="tag">{{ a.published }}</span>{% endif %}
+            </div>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+      {% if not articles %}
+      <div class="article-item">
+        <p class="article-summary">뉴스를 가져오지 못했습니다. 잠시 후 새로고침하거나 네트워크 상태를 확인해 주세요.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- STORE SPOTLIGHT -->
+    {% if spotlight_stores %}
+    <div class="section-hd">
+      <h2>매장 스포트라이트</h2>
+      <a href="/stores" style="font-size:12px; color:var(--amber);">전체 보기 →</a>
+    </div>
+    <div class="stores-grid">
+      {% for s in spotlight_stores %}
+      <a href="/stores/{{ s.slug }}" class="store-card">
+        <div class="store-thumb">
+          <span class="store-cat-badge">{{ s.category }}</span>
+          <span class="store-thumb-icon">
+            {% if "커피" in s.category or "로스터리" in s.category %}☕
+            {% elif "와인" in s.category or "비스트로" in s.category %}🍷
+            {% elif "베이커리" in s.category %}🍞
+            {% elif "이자카야" in s.category %}🍶
+            {% else %}🍽{% endif %}
+          </span>
+        </div>
+        <div class="store-body">
+          <div class="store-region">{{ s.region }}</div>
+          <div class="store-name">{{ s.name }}</div>
+          <div class="store-desc">{{ s.short_desc }}</div>
+          <div class="store-tags">
+            {% for t in s.tags[:3] %}<span class="store-tag">{{ t }}</span>{% endfor %}
+          </div>
+          <span class="store-link">자세히 보기 →</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="all-stores-wrap">
+      <a href="/stores" class="all-stores-btn">매장 아카이브 전체 보기 →</a>
+    </div>
+    {% endif %}
+
+  </div><!-- /wrap -->
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer">
+      <div class="footer-brand">
+        <div class="wordmark">Table Context</div>
+        <p>F&B trends, restaurant strategy, and independent dining stories.<br>
+        한국과 해외 외식업 트렌드 및 독립 매장의 작동 방식을 기록합니다.</p>
+      </div>
+      <nav class="footer-nav">
+        <a href="/">트렌드 뉴스</a>
+        <a href="/stores">매장 아카이브</a>
+        <a href="#">소개</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      © 2025 Table Context · An independent F&B media archive
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    const kwNodes = Array.from(document.querySelectorAll('[data-keyword]'));
+    const articles = Array.from(document.querySelectorAll('.article'));
+    const filterbar = document.getElementById('filterbar');
+    const activeChip = document.getElementById('activeChip');
+    const matchCount = document.getElementById('matchCount');
+    const btnClear = document.getElementById('btnClear');
+
+    function setActive(keyword) {
+      const k = (keyword || '').trim();
+      const active = k.length > 0;
+
+      kwNodes.forEach(n => n.classList.toggle('active', active && n.dataset.keyword === k));
+
+      let shown = 0;
+      if (active) {
+        const needle = k.toLowerCase();
+        articles.forEach(a => {
+          const ok = (a.dataset.text || '').includes(needle);
+          a.classList.toggle('hidden', !ok);
+          if (ok) shown++;
         });
+        filterbar.classList.remove('hidden');
+        activeChip.textContent = `키워드: ${k}`;
+        matchCount.textContent = `${shown}건 일치`;
+      } else {
+        articles.forEach(a => a.classList.remove('hidden'));
+        filterbar.classList.add('hidden');
+        activeChip.textContent = '';
+        matchCount.textContent = '';
+      }
+    }
 
-        btnClear && btnClear.addEventListener('click', () => setActiveKeyword(''));
-      })();
-    </script>
-  </body>
+    kwNodes.forEach(n => {
+      const handler = () => setActive(n.classList.contains('active') ? '' : n.dataset.keyword);
+      n.addEventListener('click', handler);
+      n.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handler(); }
+      });
+    });
+
+    btnClear && btnClear.addEventListener('click', () => setActive(''));
+  })();
+  </script>
+</body>
 </html>

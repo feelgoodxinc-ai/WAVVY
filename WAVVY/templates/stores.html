@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>매장 아카이브 — Table Context</title>
+  <meta name="description" content="Table Context가 기록한 한국 독립 F&B 매장 아카이브.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #0C0B09;
+      --bg1:      #131210;
+      --surface:  #1B1916;
+      --surface2: #22201C;
+      --border:   rgba(215, 195, 160, 0.10);
+      --border-em:rgba(215, 195, 160, 0.22);
+      --text:     #EDE5D8;
+      --text2:    #B8A898;
+      --text3:    #7A6E62;
+      --amber:    #C9A46A;
+      --amber-d:  #A8843E;
+      --terra:    #C4785A;
+      --cream:    #F0E8D8;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans KR", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 24px; padding: 0 24px; height: 58px;
+      background: rgba(12,11,9,0.88); border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .nav-brand { display: flex; flex-direction: column; gap: 1px; }
+    .nav-brand .wordmark {
+      font-family: "Noto Serif KR", serif; font-weight: 700; font-size: 16px;
+      letter-spacing: -0.01em; color: var(--cream);
+    }
+    .nav-brand .sub { font-size: 10px; color: var(--text3); letter-spacing: 0.02em; }
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links a { font-size: 13px; font-weight: 500; color: var(--text2); transition: color 0.15s; }
+    .nav-links a:hover { color: var(--cream); }
+    .nav-links a.active { color: var(--amber); }
+
+    .masthead {
+      border-bottom: 1px solid var(--border);
+      padding: 52px 24px 44px;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .masthead-label {
+      font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--amber); font-weight: 600; margin-bottom: 14px; display: block;
+    }
+    .masthead h1 {
+      font-family: "Noto Serif KR", serif;
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 700; letter-spacing: -0.02em;
+      color: var(--cream); line-height: 1.3; max-width: 540px;
+    }
+    .masthead p {
+      margin-top: 12px; font-size: 14px; color: var(--text2); max-width: 480px;
+    }
+
+    /* FILTER BAR */
+    .filter-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 20px 0 28px;
+      max-width: 1100px; margin: 0 auto; padding-left: 24px; padding-right: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .filter-label { font-size: 12px; color: var(--text3); margin-right: 4px; }
+    .filter-chip {
+      font-size: 12px; font-weight: 500;
+      padding: 6px 14px; border-radius: 999px;
+      border: 1px solid var(--border-em);
+      background: transparent;
+      color: var(--text2);
+      font-family: "Noto Sans KR", sans-serif;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .filter-chip:hover { border-color: var(--amber-d); color: var(--amber); }
+    .filter-chip.on {
+      border-color: var(--amber);
+      background: rgba(201,164,106,0.10);
+      color: var(--amber);
+    }
+
+    /* STORES GRID */
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+    .count-label {
+      font-size: 12px; color: var(--text3); margin-bottom: 20px;
+    }
+    .stores-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .store-card {
+      border: 1px solid var(--border); border-radius: 14px;
+      background: var(--surface); overflow: hidden;
+      transition: border-color 0.15s, transform 0.15s;
+      display: flex; flex-direction: column;
+    }
+    .store-card:hover { border-color: var(--border-em); transform: translateY(-2px); }
+    .store-thumb {
+      height: 110px; background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      border-bottom: 1px solid var(--border); position: relative; overflow: hidden;
+    }
+    .store-thumb::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(201,164,106,0.07), rgba(196,120,90,0.05));
+    }
+    .store-thumb-icon { font-size: 30px; opacity: 0.32; position: relative; z-index: 1; }
+    .store-cat-badge {
+      position: absolute; top: 10px; left: 12px;
+      font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: var(--amber);
+      border: 1px solid rgba(201,164,106,0.28); background: rgba(12,11,9,0.80);
+      padding: 3px 8px; border-radius: 999px; backdrop-filter: blur(4px); z-index: 2;
+    }
+    .store-body { padding: 16px; flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; }
+    .store-region { font-size: 11px; color: var(--text3); }
+    .store-name {
+      font-family: "Noto Serif KR", serif; font-size: 16px; font-weight: 700;
+      color: var(--cream); letter-spacing: -0.01em; line-height: 1.3;
+    }
+    .store-name-en { font-size: 11px; color: var(--text3); font-style: italic; }
+    .store-desc {
+      font-size: 12px; color: var(--text2); line-height: 1.6; flex: 1 1 auto;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .store-highlight {
+      font-size: 11px; color: var(--amber); font-weight: 600; padding: 5px 0;
+      border-top: 1px solid var(--border); margin-top: 4px;
+    }
+    .store-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .store-tag {
+      font-size: 10px; color: var(--text3);
+      border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px;
+    }
+    .store-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 600; color: var(--amber); margin-top: 6px;
+      transition: gap 0.15s;
+    }
+    .store-link:hover { gap: 8px; }
+
+    .empty-msg {
+      grid-column: 1/-1; text-align: center; padding: 48px 0;
+      color: var(--text3); font-size: 14px;
+    }
+
+    footer .footer-inner {
+      max-width: 1100px; margin: 0 auto; padding: 36px 24px;
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 24px; flex-wrap: wrap; border-top: 1px solid var(--border);
+    }
+    .footer-brand .wordmark {
+      font-family: "Noto Serif KR", serif; font-size: 15px; font-weight: 700; color: var(--cream);
+    }
+    .footer-brand p { margin-top: 6px; font-size: 12px; color: var(--text3); line-height: 1.6; max-width: 300px; }
+    .footer-nav { display: flex; flex-direction: column; gap: 8px; }
+    .footer-nav a { font-size: 12px; color: var(--text3); transition: color 0.15s; }
+    .footer-nav a:hover { color: var(--text2); }
+    .footer-bottom {
+      padding: 16px 24px; text-align: center;
+      font-size: 11px; color: var(--text3);
+      border-top: 1px solid var(--border);
+      max-width: 1100px; margin: 0 auto;
+    }
+
+    @media (max-width: 900px) { .stores-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) {
+      .nav, .masthead, .wrap, .filter-row { padding-left: 16px; padding-right: 16px; }
+      .stores-grid { grid-template-columns: 1fr; }
+      .nav-links { gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <a href="/" class="nav-brand">
+      <span class="wordmark">Table Context</span>
+      <span class="sub">테이블 컨텍스트</span>
+    </a>
+    <div class="nav-links">
+      <a href="/">트렌드</a>
+      <a href="/stores" class="active">매장</a>
+      <a href="#">소개</a>
+    </div>
+  </nav>
+
+  <div class="masthead">
+    <span class="masthead-label">Store Archive</span>
+    <h1>독립 매장 아카이브</h1>
+    <p>Table Context가 직접 기록한 한국의 독립 F&B 매장. 공간의 철학과 작동 방식을 담습니다.</p>
+  </div>
+
+  <!-- CATEGORY FILTER -->
+  <div class="filter-row" id="filterRow">
+    <span class="filter-label">카테고리</span>
+    <button class="filter-chip on" data-cat="all" type="button">전체</button>
+    {% set cats = stores | map(attribute='category') | list %}
+    {% for s in stores %}
+    <button class="filter-chip" data-cat="{{ s.category }}" type="button">{{ s.category }}</button>
+    {% endfor %}
+  </div>
+
+  <div class="wrap">
+    <p class="count-label" id="countLabel">{{ stores|length }}개 매장</p>
+    <div class="stores-grid" id="storesGrid">
+      {% for s in stores %}
+      <a href="/stores/{{ s.slug }}" class="store-card s-card" data-cat="{{ s.category }}">
+        <div class="store-thumb">
+          <span class="store-cat-badge">{{ s.category }}</span>
+          <span class="store-thumb-icon">
+            {% if "커피" in s.category or "로스터리" in s.category %}☕
+            {% elif "와인" in s.category or "비스트로" in s.category %}🍷
+            {% elif "베이커리" in s.category %}🍞
+            {% elif "이자카야" in s.category %}🍶
+            {% else %}🍽{% endif %}
+          </span>
+        </div>
+        <div class="store-body">
+          <div class="store-region">{{ s.region }}</div>
+          <div class="store-name">{{ s.name }}</div>
+          {% if s.name_en %}<div class="store-name-en">{{ s.name_en }}</div>{% endif %}
+          <div class="store-desc">{{ s.short_desc }}</div>
+          {% if s.highlight %}
+          <div class="store-highlight">★ {{ s.highlight }}</div>
+          {% endif %}
+          <div class="store-tags">
+            {% for t in s.tags[:4] %}<span class="store-tag">{{ t }}</span>{% endfor %}
+          </div>
+          <span class="store-link">자세히 보기 →</span>
+        </div>
+      </a>
+      {% endfor %}
+      {% if not stores %}
+      <div class="empty-msg">등록된 매장이 없습니다.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="wordmark">Table Context</div>
+        <p>F&B trends, restaurant strategy, and independent dining stories.</p>
+      </div>
+      <nav class="footer-nav">
+        <a href="/">트렌드 뉴스</a>
+        <a href="/stores">매장 아카이브</a>
+        <a href="#">소개</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">© 2025 Table Context · An independent F&B media archive</div>
+  </footer>
+
+  <script>
+  (function () {
+    const chips = Array.from(document.querySelectorAll('.filter-chip'));
+    const cards = Array.from(document.querySelectorAll('.s-card'));
+    const countLabel = document.getElementById('countLabel');
+
+    // Remove duplicate category chips (Jinja loop may create dupes)
+    const seen = new Set();
+    chips.forEach(chip => {
+      const cat = chip.dataset.cat;
+      if (cat === 'all') { seen.add('all'); return; }
+      if (seen.has(cat)) { chip.remove(); return; }
+      seen.add(cat);
+    });
+
+    function filter(cat) {
+      chips.forEach(c => c.classList.toggle('on', c.dataset.cat === cat));
+      let count = 0;
+      cards.forEach(card => {
+        const show = cat === 'all' || card.dataset.cat === cat;
+        card.style.display = show ? '' : 'none';
+        if (show) count++;
+      });
+      countLabel.textContent = `${count}개 매장`;
+    }
+
+    chips.forEach(chip => chip.addEventListener('click', () => filter(chip.dataset.cat)));
+  })();
+  </script>
+</body>
+</html>
