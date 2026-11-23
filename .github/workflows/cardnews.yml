@@ -1,0 +1,53 @@
+name: Daily Card News
+
+on:
+  schedule:
+    # Notion 리포트가 매일 08:15(KST) 전후 등록됨 → 08:47 KST(23:47 UTC)에 생성
+    - cron: "47 23 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "생성할 날짜 (YYYY-MM-DD, 비우면 오늘 KST)"
+        required: false
+        default: ""
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: WAVVY
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-cjk
+          pip install -r cardnews/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Generate card news
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ vars.NOTION_DATABASE_ID }}
+          CARDNEWS_BRAND: ${{ vars.CARDNEWS_BRAND }}
+          CARDNEWS_HANDLE: ${{ vars.CARDNEWS_HANDLE }}
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            python -m cardnews.main --date "${{ github.event.inputs.date }}" --out output
+          else
+            python -m cardnews.main --out output
+          fi
+
+      - name: Upload cards
+        uses: actions/upload-artifact@v4
+        with:
+          name: cardnews-${{ github.run_id }}
+          path: WAVVY/output/
+          if-no-files-found: warn
+          retention-days: 30
